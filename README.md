@@ -1,4 +1,6 @@
-# Upbit Alpha Desk
+# Upbit Market Intelligence Console
+
+Formerly Upbit Alpha Desk. Full-stack intelligence console for KRW market structure, listings, and market data operations.
 
 Upbit Alpha Desk is a full-stack trading-intel console for the KRW market.  
 It blends Upbit day-candles, cached tickers, saved trading-value files, and Bybit-based listing strategies into one React frontend backed by an Express + Redis API layer.

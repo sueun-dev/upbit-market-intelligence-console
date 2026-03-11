@@ -1,7 +1,7 @@
 {
-  "name": "upbit",
+  "name": "upbit-market-intelligence-console",
   "version": "1.0.0",
-  "description": "",
+  "description": "Full-stack Upbit market intelligence console for listings, analytics, and KRW market data",
   "main": "index.js",
   "scripts": {
     "dev": "nodemon --watch src --ext ts --exec tsx src/server.ts",
@@ -9,9 +9,15 @@
     "build": "tsc && pnpm --dir frontend build",
     "test": "vitest run"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": [
+    "upbit",
+    "market-intelligence",
+    "trading-dashboard",
+    "typescript",
+    "redis"
+  ],
+  "author": "sueun-dev <sueun.dev@gmail.com>",
+  "license": "MIT",
   "packageManager": "pnpm@10.16.1",
   "devDependencies": {
     "@types/node": "^24.5.0",
