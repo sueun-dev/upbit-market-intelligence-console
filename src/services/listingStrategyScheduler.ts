@@ -3,8 +3,7 @@ import path from 'path';
 import { DataManager } from './dataManager';
 import {
   ListingStrategyReport,
-  buildListingStrategyReport,
-  LISTING_SCENARIOS
+  buildListingStrategyReport
 } from './listingStrategyService';
 import { getRedisClient } from '../clients/redisClient';
 
@@ -160,5 +159,3 @@ export class ListingStrategyScheduler {
     }
   }
 }
-
-export { LISTING_SCENARIOS };
