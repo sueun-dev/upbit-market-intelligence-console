@@ -9,7 +9,13 @@ export interface BybitKline {
 }
 
 /**
- * Fetches Bybit linear-perp hourly klines for the given symbol.
+ * Fetches Bybit linear-perp klines for the given symbol.
+ *
+ * The candle granularity is controlled by `interval` (Bybit's minute-based
+ * code): '60' = 1-hour, '240' = 4-hour. It defaults to '240' (4-hour), which
+ * is the granularity the listing-strategy backtest uses to pick entry/exit
+ * candles.
+ *
  * The API only allows fetching up to 200 points per request, but in our
  * use-case we only ever need a few days of data so a single request suffices.
  */
