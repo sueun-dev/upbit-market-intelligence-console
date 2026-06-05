@@ -2,6 +2,7 @@ import axios from 'axios';
 import { CoinInfo } from './marketService';
 import { fetchBybitHourlyKlines } from '../clients/bybitClient';
 import { runWithUpbitRateLimit, sleep } from '../utils/upbitRateLimiter';
+import { adjustListingDate } from '../utils/listingDate';
 
 interface UpbitDailyCandle {
   candle_date_time_kst: string;
@@ -244,12 +245,6 @@ export async function buildListingStrategyReport(
     summary,
     coins: analyzedCoins
   };
-}
-
-function adjustListingDate(kstTimestamp: string): string {
-  const base = new Date(`${kstTimestamp}+09:00`);
-  base.setDate(base.getDate() - 1);
-  return base.toISOString().substring(0, 10);
 }
 
 function buildProfilePrices(klines: Array<{ high: number; low: number }>): Record<PriceProfile, number | null> {

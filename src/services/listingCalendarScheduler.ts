@@ -5,6 +5,7 @@ import { DataManager } from './dataManager';
 import { CoinInfo } from './marketService';
 import { getRedisClient } from '../clients/redisClient';
 import { runWithUpbitRateLimit, sleep } from '../utils/upbitRateLimiter';
+import { adjustListingDate } from '../utils/listingDate';
 
 export interface ListingCalendarEntry {
   symbol: string;
@@ -13,12 +14,6 @@ export interface ListingCalendarEntry {
   market: string;
   listingDate: string;
   isRecent: boolean;
-}
-
-function adjustListingDate(kstTimestamp: string): string {
-  const base = new Date(`${kstTimestamp}+09:00`);
-  base.setDate(base.getDate() - 1);
-  return base.toISOString().substring(0, 10);
 }
 
 export interface ListingCalendarSnapshot {
