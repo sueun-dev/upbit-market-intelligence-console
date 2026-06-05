@@ -185,7 +185,10 @@ function buildStats(data: DailyCandle[], marketData?: MarketDataResponse | null)
 
   const last = data[data.length - 1];
   const prev = data[data.length - 2];
-  const dayChange = prev ? (((last.close - prev.close) / prev.close) * 100).toFixed(2) : '0.00';
+  const dayChange =
+    prev && prev.close !== 0
+      ? (((last.close - prev.close) / prev.close) * 100).toFixed(2)
+      : '0.00';
   const avgVolume =
     data.reduce((sum, item) => sum + item.volume, 0) / (data.length || 1);
   const highestTrading = marketData?.statistics?.highest;

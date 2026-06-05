@@ -12,6 +12,10 @@ import { ListingStrategyScheduler } from './services/listingStrategyScheduler';
 import { ListingCalendarScheduler } from './services/listingCalendarScheduler';
 import { securityConfig } from './config';
 import { initRedisClient, getRedisClient } from './clients/redisClient';
+import {
+  aggregateDailyMarketData,
+  type DailyMarketDataPoint
+} from './utils/marketDataAggregation';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -179,38 +183,14 @@ async function loadMarketDataFromFilesystem(coin: string): Promise<MarketDataPay
   const fileContent = await fs.readFile(filePath, 'utf-8');
   const marketData = JSON.parse(fileContent);
 
-  const USD_TO_KRW = 1330;
-  const processedData: DailyMarketDataPoint[] = marketData.map((item: any) => ({
-    date: item.candle_date_time_kst.substring(0, 10),
-    tradingValue: item.candle_acc_trade_price * USD_TO_KRW,
-    volume: item.candle_acc_trade_volume,
-    price: item.trade_price * USD_TO_KRW
-  }));
+  // saved_data/*.json are Upbit KRW-* candles, so prices and trade values are
+  // already denominated in KRW; no currency conversion is applied. Each file
+  // holds intraday (4-hour, unit:240) candles in newest-first order; collapse
+  // them into one point per day (summed value/volume, daily close price).
+  const aggregated = aggregateDailyMarketData(marketData);
 
-  const dailyData = new Map<string, DailyMarketDataPoint>();
-  processedData.forEach(item => {
-    if (!dailyData.has(item.date)) {
-      dailyData.set(item.date, {
-        date: item.date,
-        tradingValue: item.tradingValue,
-        volume: item.volume,
-        price: item.price
-      });
-    } else {
-      const existing = dailyData.get(item.date)!;
-      existing.tradingValue += item.tradingValue;
-      existing.volume += item.volume;
-      existing.price = item.price;
-    }
-  });
-
-  const sortedDates = Array.from(dailyData.keys()).sort();
-  if (sortedDates.length > 0) {
-    const lastDate = sortedDates[sortedDates.length - 1];
-    dailyData.delete(lastDate);
-  }
-
-  const sortedData = Array.from(dailyData.values()).sort((a, b) => a.date.localeCompare(b.date));
+  // Drop the most recent day: it may be a partial (still-forming) day.
+  const sortedData = aggregated.slice(0, Math.max(aggregated.length - 1, 0));
   const nonZeroTradingValues = sortedData.filter(d => d.tradingValue > 0);
   let highestTradingEntry: DailyMarketDataPoint | null = null;
   let lowestTradingEntry: DailyMarketDataPoint | null = null;
@@ -241,12 +221,6 @@ async function loadMarketDataFromFilesystem(coin: string): Promise<MarketDataPay
   marketDataCache[cacheKey] = { payload, mtimeMs: stats.mtimeMs };
   return payload;
 }
-type DailyMarketDataPoint = {
-  date: string;
-  tradingValue: number;
-  volume: number;
-  price: number;
-};
 
 type MarketDataPayload = {
   hasMarketData: boolean;
