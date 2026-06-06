@@ -72,6 +72,7 @@ VITE_API_BASE_URL=http://localhost:3000
 | --- | --- |
 | `GET /api/coins` | Supported KRW markets (volume sorted). |
 | `GET /api/data/:coin/latest?days=30` | Latest day-candle slice. |
+| `GET /api/data/:coin/range?start=YYYY-MM-DD&end=YYYY-MM-DD` | Day-candle slice for a date range (`start` required, `end` defaults to today). |
 | `GET /api/data/:coin/statistics` | Min/Max/Range per coin. |
 | `GET /api/market-data/:coin` | Redis-backed trading-value overlay (falls back to saved files). |
 | `GET /api/coins/listing-dates` | Cached listing calendar snapshot (3h cadence). |
@@ -126,6 +127,7 @@ SERVE_FRONTEND=true
 | --- | --- |
 | `/api/coins` | 지원 KRW 마켓 목록 |
 | `/api/data/:coin/latest?days=N` | 최근 N일 일봉 데이터 |
+| `/api/data/:coin/range?start=YYYY-MM-DD&end=YYYY-MM-DD` | 기간별 일봉 데이터 (`start` 필수, `end` 미지정 시 오늘) |
 | `/api/data/:coin/statistics` | 통계 (최고/최저 등) |
 | `/api/market-data/:coin` | Redis 캐시된 거래대금/거래량 |
 | `/api/coins/listing-dates` | 3시간마다 갱신되는 상장 캘린더 |
